@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Liste des Messages</title>
+  <style>
+    body {
+      font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+      margin: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      display: flex;
+      gap: 20px;
+    }
+    #messages {
+      flex: 1;
+      max-height: 500px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      padding: 10px;
+      background-color: white;
+      border-radius: 5px;
+    }
+    #details {
+      width: 300px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+      border-radius: 5px;
+    }
+    .message {
+      cursor: pointer;
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+    }
+    .message:hover {
+      background: #f0f0f0;
+    }
+    #form-container {
+      margin-top: 20px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+      border-radius: 5px;
+    }
+    #message-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #message-form textarea {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      resize: vertical;
+      min-height: 60px;
+    }
+    #message-form button {
+      padding: 8px 15px;
+      background-color: #8e7ee6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #message-form button:hover {
+      background-color: #6224f3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Liste des messages</h1>
+  <div class="container">
+    <div id="messages">
+      <h2><strong>Messages</strong></h2>
+    </div>
+    <div id="details">
+      <p>Sélectionnez un message pour voir les détails.</p>
+    </div>
+  </div>
+
+  <div id="form-container">
+    <h2>Ajouter un nouveau message</h2>
+    <form id="message-form">
+      <textarea id="message-content" placeholder="Écrivez votre message ici..." required></textarea>
+      <input type="hidden" id="user-id" value="2"> 
+      <button type="submit">Envoyer</button>
+    </form>
+  </div>
+
+  <script>
+   
+    const messages = [
+      {
+        id: 361,
+        content: "Updated message with more detailed content to satisfy the schema requirements.",
+        userId: 2,
+        createdAt: "2025-08-12T06:02:10.000Z",
+        updatedAt: "2025-08-12T06:03:50.000Z",
+        user: {
+          id: 2,
+          name: "Maria Turgay",
+          username: "Maria_Tur"
+        }
+      },
+      {
+        id: 362,
+        content: "Deuxième message fictif, avec un autre auteur.",
+        userId: 3,
+        createdAt: "2025-08-13T08:15:00.000Z",
+        updatedAt: "2025-08-13T08:20:00.000Z",
+        user: {
+          id: 3,
+          name: "Arron Staff",
+          username: "Arron_s"
+        }
+      }
+     
+    ];
+
+    const messagesContainer = document.getElementById('messages');
+    const detailsContainer = document.getElementById('details');
+    const messageForm = document.getElementById('message-form');
+
+   
+    function afficherMessages() {
+      messagesContainer.innerHTML = '<h2><strong>Messages</strong></h2>';
+      messages.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = 'message';
+        div.textContent = `${msg.user.name} : ${msg.content}`;
+        div.addEventListener('click', () => afficherDetails(msg));
+        messagesContainer.appendChild(div);
+      });
+    }
+
+    
+    function afficherDetails(message) {
+      const date = new Date(message.createdAt).toLocaleString('fr-FR');
+      detailsContainer.innerHTML = `
+        <h2>Détails du message</h2>
+        <p><strong>Auteur :</strong> ${message.user.name} (${message.user.username})</p>
+        <p><strong>Contenu :</strong> ${message.content}</p>
+        <p><strong>Date :</strong> ${date}</p>
+        <p><strong>ID :</strong> ${message.id}</p>
+      `;
+    }
+
+    
+    function ajouterMessage(content, userId) {
+      const newMessage = {
+        id: messages.length + 1,
+        content: content,
+        userId: parseInt(userId),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        user: messages.find(msg => msg.userId === parseInt(userId))?.user || { id: userId, name: "Utilisateur inconnu", username: "unknown" }
+      };
+      messages.push(newMessage);
+      afficherMessages();
+    }
+
+    messageForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const content = document.getElementById('message-content').value;
+      const userId = document.getElementById('user-id').value;
+
+      if (content.trim() === '') {
+        alert('Le contenu du message ne peut pas être vide.');
+        return;
+      }
+
+      ajouterMessage(content, userId);
+      document.getElementById('message-content').value = '';
+    });
+
+    afficherMessages();
+  </script>
+</body>
+</html>
